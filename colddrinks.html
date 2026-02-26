@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Debug Cafe | Cold Drinks</title>
+</head>
+<body>
+<div class="outer">
+    <div class="inner-1">
+        <div class="innerimage">
+            <img src="logo.png" class="imagecafe" alt="Logo">
+            <p class="nav-header">PRODUCTS</p>
+            <div class="prod">
+                <p class="nav-item" onclick="window.location.href='home.html'">Hot drinks</p>
+                <p class="nav-item active">Cold drinks</p>
+                <p class="nav-item" onclick="window.location.href='bread.html'">Bread and pastries</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="inner-2">
+        <div class="product-grid">
+            <script>
+                for(let i=1; i<=9; i++) {
+                    document.write(`
+                    <div class="product-card" data-name="Cold Drink ${i}" data-price="0" style="--order: ${i}">
+                        <img src=""><p class="product-name">...</p><p class="product-price">₱0.00</p>
+                        <div class="quantity-controls">
+                            <button class="qty-btn minus">-</button>
+                            <span class="qty-number">0</span>
+                            <button class="qty-btn plus">+</button>
+                        </div>
+                    </div>
+                    `);
+                }
+            </script>
+        </div>
+    </div>
+
+    <div class="inner-3">
+        <p class="cart-text">CURRENT ORDER</p>
+        <p id="timestamp" class="timestamp-text">No order active</p>
+        <div id="receipt-items" class="receipt-items-container">
+            <p class="empty-msg">Select items to begin...</p>
+        </div>
+        <div class="receipt-footer">
+            <p class="total-text" id="grand-total">TOTAL: ₱0.00</p>
+            <button class="checkout-btn">PRINT RECEIPT</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const receiptContainer = document.getElementById('receipt-items');
+    const totalDisplay = document.getElementById('grand-total');
+    const timestampDisplay = document.getElementById('timestamp');
+    let cart = {};
+
+    function updateReceipt() {
+        receiptContainer.innerHTML = '';
+        let total = 0;
+        let count = 0;
+        Object.keys(cart).forEach(name => {
+            if (cart[name].qty > 0) {
+                count++;
+                const itemTotal = cart[name].qty * cart[name].price;
+                total += itemTotal;
+                const row = document.createElement('div');
+                row.className = 'receipt-row';
+                row.innerHTML = `<span>${name} x${cart[name].qty}</span><span>₱${itemTotal.toFixed(2)}</span>`;
+                receiptContainer.appendChild(row);
+            }
+        });
+        if (count === 0) {
+            receiptContainer.innerHTML = '<p class="empty-msg">Select items to begin...</p>';
+            timestampDisplay.innerText = "No order active";
+        } else {
+            timestampDisplay.innerText = "Date: " + new Date().toLocaleString();
+        }
+        totalDisplay.innerText = `TOTAL: ₱${total.toFixed(2)}`;
+    }
+
+    document.querySelectorAll('.product-card').forEach(card => {
+        const name = card.getAttribute('data-name');
+        const price = parseFloat(card.getAttribute('data-price'));
+        const qtyDisplay = card.querySelector('.qty-number');
+        card.querySelector('.plus').addEventListener('click', () => {
+            if (!cart[name]) cart[name] = { price, qty: 0 };
+            cart[name].qty++;
+            qtyDisplay.innerText = cart[name].qty;
+            updateReceipt();
+        });
+        card.querySelector('.minus').addEventListener('click', () => {
+            if (cart[name] && cart[name].qty > 0) {
+                cart[name].qty--;
+                qtyDisplay.innerText = cart[name].qty;
+                updateReceipt();
+            }
+        });
+    });
+</script>
+</body>
+</html>
